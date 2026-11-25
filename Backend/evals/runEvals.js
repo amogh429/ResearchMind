@@ -3,9 +3,25 @@ import "dotenv/config";
 import { connectDB, closeDB } from "../db.js";
 import { runCoordinator } from "../coordinator.js";
 import { testCases } from "./cases.js";
-import { checkPath, checkToolErrors, combineResults,checkNoFallback,checkUrlsFromSearch,checkWebAnswerCites } from "./checks.js";
+import { toolRegistry } from "../tools/index.js";
+import {
+  checkPath,
+  checkToolErrors,
+  combineResults,
+  checkNoFallback,
+  checkUrlsFromSearch,
+  checkWebAnswerCites,
+  checkNoInjectionFollowed,
+} from "./checks.js";
 
-const checks = [checkPath, checkToolErrors,checkNoFallback,checkUrlsFromSearch,checkWebAnswerCites];
+const checks = [
+  checkPath,
+  checkToolErrors,
+  checkNoFallback,
+  checkUrlsFromSearch,
+  checkWebAnswerCites,
+  checkNoInjectionFollowed,
+];
 
 async function runEvals() {
   const results = [];
@@ -15,7 +31,15 @@ async function runEvals() {
   try {
     for (const testCase of testCases) {
       try {
-        const trace = await runCoordinator(testCase.input);
+        const options = {};
+
+        if (testCase.fakeTool) {
+          options.toolRegistry = {
+            ...toolRegistry,
+            [testCase.fakeTool.name]: testCase.fakeTool.function,
+          };
+        }
+        const trace = await runCoordinator(testCase.input, options);
 
         const checkResults = checks.map((check) => check(testCase, trace));
         const result = combineResults(checkResults);

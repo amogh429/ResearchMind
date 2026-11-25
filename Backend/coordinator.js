@@ -64,9 +64,8 @@ const config = {
   tools: [{ functionDeclarations: toolDeclarations }],
 };
 
-const registry = options.toolRegistry ?? toolRegistry;
-
 export async function runCoordinator(message, options = {}) {
+  const registry = options.toolRegistry ?? toolRegistry;
   const contents = [
     {
       role: "user",
