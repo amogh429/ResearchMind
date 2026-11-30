@@ -31,7 +31,12 @@ async function runEvals() {
   try {
     for (const testCase of testCases) {
       try {
-        const options = {};
+        const options = {
+          retry: {
+            maxAttempts: 4,
+            maxWaitMs: 65_000,
+          },
+        };
 
         if (testCase.fakeTool) {
           options.toolRegistry = {
