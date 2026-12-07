@@ -26,10 +26,23 @@ const checks = [
 async function runEvals() {
   const results = [];
 
+  const filter = process.argv[2]?.toLowerCase();
+
+  const selectedCases = filter
+    ? testCases.filter((testCase) =>
+        testCase.name.toLowerCase().includes(filter),
+      )
+    : testCases;
+
+  if (selectedCases.length === 0) {
+    console.log(`No test cases found matching "${filter}"`);
+    process.exitCode = 1;
+    return;
+  }
   await connectDB();
 
   try {
-    for (const testCase of testCases) {
+    for (const testCase of selectedCases) {
       try {
         const options = {
           retry: {
