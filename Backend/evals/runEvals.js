@@ -48,6 +48,7 @@ async function runEvals() {
           retry: {
             maxAttempts: 4,
             maxWaitMs: 65_000,
+            requestTimeoutMs: 30_000,
           },
         };
 

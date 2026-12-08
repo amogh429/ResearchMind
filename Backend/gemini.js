@@ -1,4 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
+import { config } from "dotenv";
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
@@ -15,16 +16,31 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function generateWithRetry(
   params,
-  { maxAttempts = 3, maxWaitMs = 5_000 } = {},
+  { maxAttempts = 3, maxWaitMs = 5_000, requestTimeoutMs = 10_000 } = {},
 ) {
   let waitedMs = 0;
+
+  const callParams = {
+    ...params,
+    config: {
+      ...params.config,
+      httpOptions: {
+        ...params.config?.httpOptions,
+        timeout: requestTimeoutMs,
+      },
+    },
+  };
+
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    console.log(`Attempt ${attempt} of ${maxAttempts} starting.`);
+
     try {
-      return await ai.models.generateContent(params);
+      return await ai.models.generateContent(callParams);
     } catch (error) {
       const status = error?.status;
+      const isAbortError = error?.name === "AbortError";
 
-      if (status !== 429 && status !== 503) {
+      if (status !== 429 && status !== 503 && !isAbortError) {
         throw error;
       }
 
@@ -49,7 +65,10 @@ export async function generateWithRetry(
         throw error;
       }
 
-      console.log(`Retrying after ${status} in ${(delayMs / 1000).toFixed(1)}s` + ` (attempt ${attempt} of ${maxAttempts})`);
+      console.log(
+        `Retrying after ${isAbortError ? "Timeout" : status} in ${(delayMs / 1000).toFixed(1)}s` +
+          ` (attempt ${attempt} of ${maxAttempts})`,
+      );
 
       await sleep(delayMs);
       waitedMs += delayMs;
