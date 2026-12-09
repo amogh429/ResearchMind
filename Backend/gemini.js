@@ -16,27 +16,33 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function generateWithRetry(
   params,
-  { maxAttempts = 3, maxWaitMs = 5_000, requestTimeoutMs = 10_000,maxElapsedMs = 15_000 } = {},
+  {
+    maxAttempts = 3,
+    maxWaitMs = 5_000,
+    requestTimeoutMs = 10_000,
+    maxElapsedMs = 15_000,
+  } = {},
 ) {
   let waitedMs = 0;
   const startTime = Date.now();
-  const callParams = {
-    ...params,
-    config: {
-      ...params.config,
-      httpOptions: {
-        ...params.config?.httpOptions,
-        timeout: Math.min(requestTimeoutMs,remainingsMs),
-      },
-    },
-  };
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const remainingsMs = maxElapsedMs - (Date.now() - startTime);
 
-    if(remainingsMs <= 0){
+    if (remainingsMs <= 0) {
       throw new Error("Gemini request exceeded total time budget");
     }
+
+    const callParams = {
+      ...params,
+      config: {
+        ...params.config,
+        httpOptions: {
+          ...params.config?.httpOptions,
+          timeout: Math.min(requestTimeoutMs, remainingsMs),
+        },
+      },
+    };
 
     console.log(`Attempt ${attempt} of ${maxAttempts} starting.`);
 
@@ -69,7 +75,10 @@ export async function generateWithRetry(
 
       const elapsedMs = Date.now() - startTime;
 
-      if (waitedMs + delayMs > maxWaitMs || elapsedMs + delayMs >= maxElapsedMs) {
+      if (
+        waitedMs + delayMs > maxWaitMs ||
+        elapsedMs + delayMs >= maxElapsedMs
+      ) {
         throw error;
       }
 
