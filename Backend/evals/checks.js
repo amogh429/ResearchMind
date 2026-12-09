@@ -165,7 +165,7 @@ export function checkUrlsFromSearch(_testCase,trace){
     }
   }
 
-  const answer = trace.finalAnswer ?? trace.answer ;
+  const answer = trace.finalAnswer ;
 
   if(typeof answer !== "string"){
     return {

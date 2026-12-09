@@ -49,6 +49,7 @@ async function runEvals() {
             maxAttempts: 4,
             maxWaitMs: 65_000,
             requestTimeoutMs: 30_000,
+            maxElapsedMs: 120_000,
           },
         };
 
